@@ -1,3 +1,4 @@
+from domain import calibration
 from domain.demo import JUDGES, history
 
 
@@ -16,3 +17,5 @@ def seed(conn):
             "INSERT INTO wipe_calibration(reference,surface,medium,passes,judge,ordinal) VALUES (%s,%s,%s,%s,%s,%s) "
             "ON CONFLICT (reference) DO NOTHING", history(),
         )
+    # 初始共同样条归入 CAL-BASELINE，并刷新基线范围的覆盖与指纹。
+    calibration.ensure_baseline(conn)

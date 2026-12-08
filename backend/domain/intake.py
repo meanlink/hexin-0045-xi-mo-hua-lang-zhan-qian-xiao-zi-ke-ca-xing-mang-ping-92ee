@@ -19,8 +19,14 @@ def open_case(conn, body: CaseIn, actor):
 
 
 def submit(conn, row):
-    if row["state"] not in {"collecting", "recheck"}:
-        raise DomainError(409, "Only a collecting case or an exposure recheck can run blind scoring")
+    # 未入柜（未 stock/issue）的回收单都可以在新标定范围到位后重新判定；
+    # collecting 为首判，recheck 为补录/依据不足后的重判，
+    # reusable/rejected 为按旧范围出过结论后、随新范围再判（旧结论按原范围保留）。
+    if row["state"] not in {"collecting", "recheck", "reusable", "rejected"}:
+        raise DomainError(
+            409,
+            "Only a case that has not entered the cabinet can run blind scoring",
+        )
     job = enqueue(conn, "adjust_blind_wipe_marks", {"case_id": row["id"]})
     conn.execute(
         "UPDATE wipe_cases SET state='queued',job_id=%s,hold_reason=NULL WHERE id=%s", (job["id"], row["id"]),

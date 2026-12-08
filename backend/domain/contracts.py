@@ -36,3 +36,14 @@ class StockIn(BaseModel):
 
 class IssueIn(BaseModel):
     display_ref: Code
+
+
+class PanelIn(BaseModel):
+    code: Code
+    bench_label: str = Field(min_length=1, max_length=60)
+
+
+class FaceIn(BaseModel):
+    code: Code
+    surface: Literal["matte", "laminate", "coated"]
+    label: str = Field(min_length=1, max_length=80)
